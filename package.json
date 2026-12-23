@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --test tests/read-retry.test.mjs supabase/tests/security.test.mjs",
     "test:db": "node --test supabase/tests/security.test.mjs",
     "typecheck": "tsc --noEmit"
   },

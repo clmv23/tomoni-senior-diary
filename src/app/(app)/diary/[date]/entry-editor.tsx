@@ -5,17 +5,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Polaroid } from "@/components/polaroid";
 import { Button } from "@/components/ui/button";
+import { Recorder, type Take } from "@/components/recorder";
 import { useUnsavedWarning } from "@/components/use-unsaved-warning";
 import {
-  DIARY_BUCKET,
   LIMITS,
   MOODS,
   VLOG_TEMPLATE,
-  photoPath,
   type Entry,
   type Mood,
   type Photo,
+  type RecordingKind,
 } from "@/lib/diary";
+import { removeMedia, uploadMedia } from "@/lib/diary-media";
 import { shrinkPhoto } from "@/lib/shrink-photo";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -43,6 +44,12 @@ export function EntryEditor({ userId, date, entry }: { userId: string; date: str
   const [removed, setRemoved] = useState<number[]>([]);
   const [added, setAdded] = useState<NewPhoto[]>([]);
 
+  // Changes waiting to be saved: a new take, null to remove, undefined for no change.
+  const [recordings, setRecordings] = useState<Partial<Record<RecordingKind, Take | null>>>({});
+  // Takes that were saved even though something after them failed.
+  const [uploaded, setUploaded] = useState<Partial<Record<RecordingKind, Take | null>>>({});
+  const [recordingNow, setRecordingNow] = useState<RecordingKind | null>(null);
+
   const previews = useRef(new Set<string>());
   useEffect(() => {
     const urls = previews.current;
@@ -51,6 +58,13 @@ export function EntryEditor({ userId, date, entry }: { userId: string; date: str
 
   const photoCount = kept.length + added.length;
   const busy = saving || navigating;
+  const cannotSave = busy || readingPhotos || recordingNow !== null;
+
+  function changeRecording(kind: RecordingKind, take: Take | null) {
+    if (take) previews.current.add(take.preview);
+    setRecordings((current) => ({ ...current, [kind]: take }));
+    setUnsaved(true);
+  }
 
   async function choosePhotos(files: File[]) {
     if (files.length === 0) return;
@@ -104,17 +118,11 @@ export function EntryEditor({ userId, date, entry }: { userId: string; date: str
       setExists(true);
     }
 
-    const bucket = supabase.storage.from(DIARY_BUCKET);
-    const photoError = "Your writing is saved, but a picture isn't. Press Save page to try again.";
+    const failed = (what: string) =>
+      `Your writing is saved, but ${what} isn't. Press Save page to try again.`;
 
     for (const position of removed) {
-      const { error } = await supabase
-        .from("entry_media")
-        .delete()
-        .match({ entry_id: entryId, kind: "photo", position });
-      if (error) return photoError;
-      const { error: fileError } = await bucket.remove([photoPath(userId, entryId, position)]);
-      if (fileError) return photoError;
+      if (!(await removeMedia(supabase, userId, entryId, "photo", position))) return failed("a picture");
       setRemoved((current) => current.filter((item) => item !== position));
     }
 
@@ -122,28 +130,29 @@ export function EntryEditor({ userId, date, entry }: { userId: string; date: str
     for (const photo of added) {
       const position = [0, 1, 2].find((slot) => !used.has(slot));
       if (position === undefined) return `You can add up to ${LIMITS.photos} pictures a day.`;
-      const path = photoPath(userId, entryId, position);
-      // Clear anything left here by an earlier try that did not finish.
-      const media = { entry_id: entryId, kind: "photo", position };
-      const { error: rowError } = await supabase.from("entry_media").delete().match(media);
-      if (rowError) return photoError;
-      const { error: clearError } = await bucket.remove([path]);
-      if (clearError) return photoError;
-      const { error: uploadError } = await bucket.upload(path, photo.blob, { contentType: "image/jpeg" });
-      if (uploadError) return photoError;
-      const { error: insertError } = await supabase
-        .from("entry_media")
-        .insert({ ...media, size_bytes: photo.blob.size });
-      if (insertError) return photoError;
+      if (!(await uploadMedia(supabase, userId, entryId, "photo", position, photo.blob))) {
+        return failed("a picture");
+      }
       used.add(position);
       setAdded((current) => current.filter((item) => item.key !== photo.key));
       setKept((current) => [...current, { position, url: photo.preview }]);
+    }
+
+    for (const kind of ["voice", "video"] as const) {
+      const change = recordings[kind];
+      if (change === undefined) continue;
+      const done = change
+        ? await uploadMedia(supabase, userId, entryId, kind, 0, change.blob, change.seconds)
+        : await removeMedia(supabase, userId, entryId, kind, 0);
+      if (!done) return failed(`your ${kind} recording`);
+      setUploaded((current) => ({ ...current, [kind]: change }));
+      setRecordings((current) => ({ ...current, [kind]: undefined }));
     }
   }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (busy || readingPhotos) return;
+    if (cannotSave) return;
     if (!title.trim()) return setError("Add a title for this page.");
     if (!mood) return setError("Pick a mood for today.");
 
@@ -217,6 +226,25 @@ export function EntryEditor({ userId, date, entry }: { userId: string; date: str
         </div>
       </div>
 
+      <div className="grid gap-5">
+        {(["voice", "video"] as const).map((kind) => {
+          const take = recordings[kind] !== undefined ? recordings[kind] : uploaded[kind];
+          return (
+            <Recorder
+              key={kind}
+              kind={kind}
+              take={take ?? null}
+              saved={take === undefined ? (entry?.[kind] ?? null) : null}
+              disabled={busy || (recordingNow !== null && recordingNow !== kind)}
+              onRecording={(on) => {
+                setRecordingNow(on ? kind : null);
+                if (on) setUnsaved(true);
+              }}
+              onChange={(change) => changeRecording(kind, change)}
+            />
+          );
+        })}
+
       <section className="rounded-lg border bg-card p-5">
         <h2 className="text-2xl">Pictures</h2>
         <div className="my-4 flex flex-wrap gap-4 empty:hidden">
@@ -265,11 +293,12 @@ export function EntryEditor({ userId, date, entry }: { userId: string; date: str
           </label>
         </div>
       </section>
+      </div>
 
       <div className="grid gap-4 lg:col-span-2">
         <p role="alert" className="font-bold text-destructive empty:hidden">{error}</p>
         <div className="flex flex-wrap gap-3">
-          <Button type="submit" disabled={busy || readingPhotos}>
+          <Button type="submit" disabled={cannotSave}>
             {busy ? "Saving…" : "Save page"}
           </Button>
           {entry && (

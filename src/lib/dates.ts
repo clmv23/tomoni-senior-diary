@@ -27,3 +27,21 @@ export function formatDate(value: string, options: Intl.DateTimeFormatOptions = 
     new Date(`${value}T00:00:00Z`),
   );
 }
+
+/** Months are written as YYYY-MM. */
+export function isMonth(value: string) {
+  return isDate(`${value}-01`);
+}
+
+export function addMonths(month: string, months: number) {
+  const date = new Date(`${month}-01T00:00:00Z`);
+  date.setUTCMonth(date.getUTCMonth() + months);
+  return date.toISOString().slice(0, 7);
+}
+
+/** Every day of the month, plus how many empty boxes come before day 1 (Sunday first). */
+export function monthGrid(month: string) {
+  const days: string[] = [];
+  for (let day = `${month}-01`; day.startsWith(month); day = addDays(day, 1)) days.push(day);
+  return { days, blanks: new Date(`${month}-01T00:00:00Z`).getUTCDay() };
+}

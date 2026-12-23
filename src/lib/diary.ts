@@ -1,5 +1,10 @@
 /** Limits for the Free User. The database enforces the same numbers. */
-export const LIMITS = { title: 120, body: 5000, photos: 3 };
+export const LIMITS = {
+  title: 120,
+  body: 5000,
+  photos: 3,
+  seconds: { voice: 180, video: 60 },
+};
 
 export const MOODS = ["happy", "proud", "calm", "hopeful", "nervous", "tired", "sad"] as const;
 export type Mood = (typeof MOODS)[number];
@@ -16,6 +21,9 @@ Note to self: `;
 
 export type Photo = { position: number; url: string | null };
 
+export type RecordingKind = keyof typeof LIMITS.seconds;
+export type Recording = { path: string; seconds: number };
+
 export type Entry = {
   id: string;
   title: string;
@@ -23,13 +31,23 @@ export type Entry = {
   mood: Mood;
   entry_date: string;
   photos: Photo[];
+  voice: Recording | null;
+  video: Recording | null;
 };
 
 export const DIARY_BUCKET = "diary-media";
 
 /** Must match entry_media.path in the database. */
-export const photoPath = (userId: string, entryId: string, position: number) =>
-  `${userId}/${entryId}/photo-${position}`;
+export const mediaPath = (
+  userId: string,
+  entryId: string,
+  kind: "photo" | RecordingKind,
+  position: number,
+) => `${userId}/${entryId}/${kind}-${position}`;
+
+/** 75 becomes "1:15". */
+export const formatSeconds = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
 /** Every file a page can have, used when deleting the page. */
 export const allPaths = (userId: string, entryId: string) =>

@@ -51,7 +51,7 @@ export function DeleteEntry({ userId, entryId }: { userId: string; entryId: stri
         <AlertDialogHeader>
           <AlertDialogTitle className="text-2xl">Delete this page?</AlertDialogTitle>
           <AlertDialogDescription className="text-base">
-            Your writing and pictures for this day will be gone for good.
+            Your writing, recordings and pictures for this day will be gone for good.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <p role="alert" className="font-bold text-destructive empty:hidden">{error}</p>

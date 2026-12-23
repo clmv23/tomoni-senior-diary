@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Polaroid } from "@/components/polaroid";
+import { EntryView } from "@/components/entry-view";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { addDays, formatDate, isDate, isDiaryDate, today } from "@/lib/dates";
@@ -44,33 +44,15 @@ export default async function DiaryDatePage({ params, searchParams }: PageProps<
   return (
     <>
       <DateBar date={date} />
-      <article className="grid gap-6">
-        <div>
-          <h1 className="text-4xl [overflow-wrap:anywhere]">{entry.title}</h1>
-          <p className="mt-1 text-muted-foreground">Feeling {entry.mood}</p>
-        </div>
-        {entry.photos.length > 0 && (
-          <div className="flex flex-wrap gap-5">
-            {entry.photos.map((photo) => (
-              <Polaroid
-                key={photo.position}
-                url={photo.url}
-                alt={`Picture ${photo.position + 1} from ${formatDate(date, { dateStyle: "long" })}`}
-                caption={formatDate(date, { month: "short", day: "numeric" })}
-              />
-            ))}
-          </div>
-        )}
-        {entry.body.trim() && (
-          <p className="lined-paper whitespace-pre-wrap [overflow-wrap:anywhere]">{entry.body}</p>
-        )}
+      <div className="grid gap-6">
+        <EntryView entry={entry} />
         <div className="flex flex-wrap gap-3">
           <Button asChild>
             <Link href={`/diary/${date}?edit=1`}>Edit page</Link>
           </Button>
           <DeleteEntry userId={user.id} entryId={entry.id} />
         </div>
-      </article>
+      </div>
     </>
   );
 }

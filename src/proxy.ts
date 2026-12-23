@@ -1,14 +1,14 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
+import { readRetryOptions } from "@/lib/supabase/read-retry";
 
-const GUEST_PAGES = ["/login", "/signup", "/forgot-password"];
-
-/** Keeps the login session fresh and sends people to the right side of the login page. */
+/** Keeps the session fresh. Pages check the user themselves with requireUser(). */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(env.supabaseUrl, env.supabaseKey, {
+    ...readRetryOptions,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(cookiesToSet, headers) {
@@ -22,21 +22,7 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  const { data } = await supabase.auth.getClaims();
-  const loggedIn = Boolean(data?.claims);
-  const { pathname } = request.nextUrl;
-  const guestPage = GUEST_PAGES.includes(pathname);
-
-  if (pathname.startsWith("/auth/")) return response;
-  if (loggedIn === guestPage) {
-    const redirect = NextResponse.redirect(
-      new URL(loggedIn ? "/dashboard" : "/login", request.url),
-    );
-    // Keep any refreshed or cleared session cookies.
-    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
-    redirect.headers.set("Cache-Control", "private, no-store");
-    return redirect;
-  }
+  await supabase.auth.getClaims();
   return response;
 }
 
