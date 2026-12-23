@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tomoni design preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Gaegu:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--desk:#dccbb0;--paper:#fdf7ea;--card:#fffdf7;--line:#cfdbe3;--ink:#26324d;--soft:#5d6478;--red:#b8392f;--edge:#dccfb6;
+--t1:#f0bd55;--t2:#9cc3a5;--t3:#e9a196;--t4:#9dbbdc;--t5:#d3c8b6;--hand:Gaegu,"Segoe Print","Comic Sans MS",cursive}
+*{box-sizing:border-box}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",Verdana,sans-serif}
+h1,h2,h3{font-family:var(--hand);line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:2.6rem}h2{font-size:1.8rem}h3{font-size:1.4rem}p{margin:0}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #2f64b5;outline-offset:2px}
+.shell{max-width:1120px;margin:0 auto;padding:28px 20px 40px;display:grid;grid-template-columns:148px minmax(0,1fr)}
+nav{display:flex;flex-direction:column;gap:8px;padding-top:36px}
+nav a{display:block;padding:11px 14px;border-radius:10px 0 0 10px;color:var(--ink);text-decoration:none;font-weight:700;margin-left:14px;background:var(--c)}
+nav a[aria-current]{margin-left:0;background:var(--paper)}
+nav small{display:block;font-weight:400}
+.sheet{background:var(--paper);border-radius:6px 16px 16px 6px;min-height:720px;padding:32px 40px 48px;box-shadow:0 2px 0 #cdbb9c,0 5px 0 var(--paper),0 7px 0 #cdbb9c,0 18px 30px #6b502b40}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:26px}
+.brand{font:700 1.5rem var(--hand)}
+.stack{display:grid;gap:18px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.between{justify-content:space-between}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:start}
+.muted{color:var(--soft)}
+.btn{border:2px solid var(--ink);background:transparent;border-radius:8px;padding:9px 16px;font-weight:700;min-height:44px;text-decoration:none;color:var(--ink);display:inline-block}
+.btn:hover{background:#26324d12}.main{background:var(--ink);color:#fff}.main:hover{background:#3a4a70}
+.danger{border-color:var(--red);color:var(--red)}.link{border:0;background:none;text-decoration:underline;padding:8px 0;min-height:44px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.note{background:#fae7a8;padding:22px 24px;position:relative;box-shadow:0 3px 8px #6b502b2e}
+.note::before{content:"";position:absolute;top:-11px;left:50%;width:96px;height:22px;margin-left:-48px;background:#9cc3a5cc;transform:rotate(-2deg)}
+.entry{display:flex;gap:18px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--edge);background:none;padding:14px 4px}
+.entry:hover{background:#26324d0a}.entry>span:last-child{min-width:0}.entry b,.entry i{display:block;font-style:normal}
+.pol{background:#fff;padding:7px 7px 24px;box-shadow:0 2px 7px #4b371f45;display:inline-block;flex:none;margin:0}
+.pol svg{display:block;width:100%}.pol.s{width:74px;padding:4px 4px 13px}.pol.m{width:150px}.pol:nth-child(odd){transform:rotate(-2deg)}.pol:nth-child(even){transform:rotate(1.5deg)}
+.pol figcaption{font:700 1.05rem var(--hand);text-align:center;margin:5px 0 -17px}
+.count{display:flex;gap:16px;font-variant-numeric:tabular-nums}.count b{display:block;font:700 2.3rem/1 var(--hand)}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:22px}
+.moods button{border:2px solid var(--edge);background:var(--card);border-radius:20px;padding:6px 14px;min-height:44px}
+.moods button[aria-pressed=true]{border-color:var(--ink);background:#fae7a8;font-weight:700}
+.lined{width:100%;border:0;border-left:2px solid #dc9a93;padding:0 14px;background:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px) local;line-height:32px;min-height:384px;resize:vertical;display:block}
+.field{width:100%;padding:10px 12px;border:2px solid var(--edge);border-radius:8px;background:var(--card);min-height:46px}
+label{font-weight:700;display:block;margin-bottom:5px}
+.title{font:700 1.9rem var(--hand);border:0;border-bottom:2px solid var(--edge);background:none;width:100%;padding:4px 0}
+.rec{display:grid;gap:10px;border-top:1px solid var(--edge);padding:16px 0}.rec:first-of-type{border:0;padding-top:0}
+.bar{height:8px;background:var(--edge);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--red)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.cal span{text-align:center;font-weight:700;font-size:.85rem}
+.cal button{aspect-ratio:1;border:1px solid var(--edge);background:var(--card);border-radius:6px;padding:4px}
+.cal .has{background:#fae7a8;border-color:#c79a35;font-weight:700}.cal .has::after{content:"";display:block;width:7px;height:7px;border-radius:50%;background:var(--red);margin:1px auto 0}
+.cal [aria-pressed=true]{outline:3px solid var(--ink)}
+.steps{display:flex;gap:6px;list-style:none;padding:0;margin:0}.steps li{flex:1;border-top:5px solid var(--edge);padding-top:6px;color:var(--soft)}
+.steps .on{border-color:var(--red);color:var(--ink);font-weight:700}
+.pick{display:flex;gap:14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--edge);font-weight:400;margin:0}.pick input{width:22px;height:22px;flex:none}
+.pick b{display:block}
+.env{width:300px;height:190px;margin:120px auto 30px;position:relative;perspective:900px}
+.env>*{position:absolute}.back{inset:0;background:#c99e66;border-radius:6px}
+.let{left:18px;right:18px;top:10px;height:165px;background:repeating-linear-gradient(var(--card) 0 19px,var(--line) 19px 20px);z-index:1;animation:drop 1s ease-in both}
+.front{inset:0;background:#e2bd88;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);z-index:2;border-radius:6px}
+.flap{left:0;right:0;top:0;height:120px;background:#d5ac74;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;animation:fold .7s 1s ease-in-out both}
+.wax{width:58px;height:58px;border-radius:50%;background:var(--red);color:#fff;left:121px;top:82px;z-index:4;font:700 2rem/58px var(--hand);text-align:center;animation:stamp .35s 1.75s ease-out both;box-shadow:0 2px 4px #0005,inset 0 0 0 5px #9e2e26}
+@keyframes drop{from{transform:translateY(-125px)}}
+@keyframes fold{from{transform:rotateX(180deg);z-index:0}50%{z-index:0}51%,to{z-index:3}to{transform:none;z-index:3}}
+@keyframes stamp{from{transform:scale(2);opacity:0}}
+.still *{animation:none!important}.still .flap{z-index:3}
+.mini{margin:0 auto;zoom:.62}
+.auth{max-width:400px;margin:20px auto}
+.play{display:flex;gap:12px;align-items:center;background:#e8eef2;border-radius:8px;padding:10px 14px}
+dialog{border:0;border-radius:10px;padding:26px;max-width:420px;background:var(--card);color:var(--ink)}dialog::backdrop{background:#26324d99}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:8px;width:max-content;max-width:90vw}
+#toast:empty{display:none}
+@media(max-width:760px){
+.shell{display:block;padding:0 0 76px}.sheet{border-radius:0;padding:18px 18px 36px;box-shadow:none;min-height:calc(100vh - 76px)}
+nav{position:fixed;z-index:9;bottom:0;left:0;right:0;flex-direction:row;gap:0;padding:0;background:var(--paper);border-top:2px solid var(--ink)}
+nav a,nav a[aria-current]{flex:1;margin:0;border-radius:0;text-align:center;padding:10px 2px;font-size:.8rem;min-height:58px;background:none;border-top:6px solid transparent}
+nav a[aria-current]{border-top-color:var(--c)}nav small{font-size:.7rem}
+.two{grid-template-columns:minmax(0,1fr)}h1{font-size:2.1rem}.steps{font-size:.8rem}.pol.m{width:136px}.count{gap:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.flap{z-index:3}}
+</style>
+</head>
+<body>
+<div class="shell"><nav aria-label="Main"></nav><main class="sheet" id="app"></main></div>
+<div id="toast" role="status"></div>
+<dialog id="del" aria-labelledby="dt"><div class="stack"><h2 id="dt">Delete this capsule?</h2><p>The letter, entries and photos inside will be gone for good, even if you haven't opened it yet.</p><form method="dialog" class="row"><button class="btn">Keep capsule</button><button class="btn danger" value="yes">Delete capsule</button></form></div></dialog>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const E=[
+{d:22,t:"Last practice before the break",m:"Proud",x:"Ngayong araw, natapos din namin ang buong sayaw nang walang mali. Best part: sabay-sabay kaming sumigaw sa dulo.",p:1,v:"Video, 0:48"},
+{d:18,t:"Christmas party sa room 12-B",m:"Happy",x:"Nabunot ko si Paolo sa exchange gift. Medyo mahirap yung pagpili ng regalo, pero ginamit niya agad yung mug.",p:2,v:"Voice, 1:32"},
+{d:15,t:"Research defense",m:"Nervous",x:"Nanginginig ang kamay ko buong presentation. Note to self: mas marami kang alam kaysa sa iniisip mo.",p:3},
+{d:9,t:"Ulan, jeep, at pancit canton",m:"Calm",x:"Na-stranded kami sa waiting shed nang isang oras. Isa ito sa pinakamasayang hapon ngayong buwan.",p:1},
+{d:3,t:"First college application sent",m:"Hopeful",x:"Pinindot ko na ang submit. Hindi ko pa alam kung saan ako mapupunta, at okay lang iyon.",p:3}];
+const MOOD=["Happy","Proud","Calm","Hopeful","Nervous","Tired","Sad"];
+const OPEN="2027-06-15";let draft={title:"",letter:"",picks:new Set([22,15]),date:OPEN},sealed={title:"To me, after graduation",date:OPEN},step=1,day=22,timers=[];
+const pic=n=>`<svg viewBox="0 0 120 100" aria-hidden="true">${["",
+'<path fill="#f3b56b" d="M0 0h120v100H0z"/><circle cx="82" cy="48" r="17" fill="#fbe3a0"/><path fill="#4d5d79" d="M0 66l30-18 28 16 26-12 36 16v32H0z"/>',
+'<path fill="#7fa58c" d="M0 0h120v100H0z"/><path fill="#fbf3df" d="M14 18h92v44H14z"/><path fill="#b8392f" d="M22 78h20v22H22zM50 72h20v28H50zM78 78h20v22H78z"/>',
+'<path fill="#9dbbdc" d="M0 0h120v100H0z"/><path fill="#fdf7ea" d="M28 22h52l12 12v66H28z"/><path stroke="#5d6478" stroke-width="3" d="M38 44h42M38 56h42M38 68h28"/>'][n]}</svg>`;
+const pol=(e,s="s")=>`<figure class="pol ${s}">${pic(e.p)}${s=="m"?`<figcaption>Dec ${e.d}</figcaption>`:""}</figure>`;
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const row=e=>`<button class="entry" data-day="${e.d}">${pol(e)}<span><b>${e.t}</b><i class="muted">December ${e.d}, ${e.m}</i></span></button>`;
+const fmt=d=>new Date(d+"T00:00:00+08:00").toLocaleDateString("en-US",{timeZone:"Asia/Manila",month:"long",day:"numeric",year:"numeric"});
+const count=d=>`<div class="count" data-count="${d}"></div>`;
+const env=(c="")=>`<div class="env ${c}" aria-hidden="true"><div class="back"></div><div class="let"></div><div class="front"></div><div class="flap"></div><div class="wax">T</div></div>`;
+const media=e=>e.v?`<div class="play"><button class="btn" data-toast="In the real app, the recording plays here.">Play</button>${e.v}</div>`:"";
+const full=e=>`<article class="stack"><div><h2>${e.t}</h2><p class="muted">December ${e.d}, 2026. Feeling ${e.m.toLowerCase()}</p></div><div>${pol(e,"m")}</div><p>${e.x}</p>${media(e)}</article>`;
+const TPL="Hi, day 128 ng senior year!\n\nNgayong araw, \n\nBest part ng araw ko: \n\nMedyo mahirap yung: \n\nNote to self: ";
+const V={
+login:()=>`<div class="auth stack"><div><h1>Welcome back</h1><p class="muted">Your diary is private. Only you can read it.</p></div>
+<div><label for="em">Email</label><input class="field" id="em" type="email" placeholder="student@example.com"></div><div><label for="pw">Password</label><input class="field" id="pw" type="password"></div>
+<a class="btn main" href="#home" style="text-align:center">Log in</a><div class="row between"><button class="link" data-toast="The sign up page will use this same layout.">Create an account</button><button class="link" data-toast="The reset link is sent by email.">Forgot password?</button></div></div>`,
+home:()=>`<div class="two"><div class="stack"><div><p class="muted">Wednesday, December 23</p><h1>Kumusta ang araw mo, Mika?</h1></div>
+<section class="note stack"><h2>Ano ang isang bagay na ayaw mong makalimutan ngayong linggo?</h2><div><a class="btn main" href="#diary">Write today's page</a></div></section>
+<section><div class="row between"><h2>Recent pages</h2><a href="#calendar" style="color:inherit">See all</a></div>${E.slice(0,3).map(row).join("")}</section></div>
+<section class="card stack" style="text-align:center">${env("still mini")}<h3>${esc(sealed.title)}</h3><div style="margin:auto">${count(sealed.date)}</div><p class="muted">Opens ${fmt(sealed.date)}</p><a class="btn" href="#sealed">View capsule</a></section></div>`,
+diary:()=>`<div class="two"><div class="stack"><p class="muted">Wednesday, December 23, 2026</p><input class="title" aria-label="Page title" placeholder="Title of today's page">
+<div class="row moods" role="group" aria-label="Mood">${MOOD.map(m=>`<button aria-pressed="${m=="Happy"}">${m}</button>`).join("")}</div>
+<textarea class="lined" id="body" maxlength="5000" aria-label="Diary text">${TPL}</textarea><p class="muted" id="chars"></p>
+<div class="row"><button class="btn main" data-toast="Page saved (preview only).">Save page</button><button class="btn danger" data-toast="The real app asks you to confirm first.">Delete page</button></div></div>
+<aside class="card"><section class="rec" data-max="180"><h3>Voice</h3><div class="bar"><i></i></div><div class="row between"><span class="tm"></span><button class="btn go">Record voice</button></div></section>
+<section class="rec" data-max="60"><h3>Video</h3><div class="bar"><i></i></div><div class="row between"><span class="tm"></span><button class="btn go">Record video</button></div></section>
+<section class="rec"><h3>Pictures</h3><div class="row" id="pics">${pol({p:1,d:23},"m")}</div><div class="row between"><span id="pc">1 of 3</span><button class="btn" id="addp">Add picture</button></div></section></aside></div>`,
+calendar:()=>{const e=E.find(e=>e.d==day);return `<div class="two"><div class="stack"><h1>December 2026</h1><div class="cal">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<span>${d}</span>`).join("")}<i></i><i></i>${Array.from({length:31},(_,i)=>i+1).map(d=>{const h=E.some(e=>e.d==d);return `<button class="${h?"has":""}" data-cal="${d}" aria-pressed="${d==day}" aria-label="December ${d}${h?", has a page":""}">${d}</button>`}).join("")}</div><p class="muted">A red dot means you wrote that day.</p></div>
+<div class="card">${e?full(e):`<div class="stack"><h2>December ${day}</h2><p>No page for this day.</p></div>`}</div></div>`},
+capsule:()=>`<div class="stack"><div class="row between"><h1>Time capsules</h1><button class="btn main" id="new">Make a capsule</button></div><div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))">
+<a class="card stack" href="#sealed" style="color:inherit;text-decoration:none">${env("still mini")}<div><h2>${esc(sealed.title)}</h2><p>Sealed until ${fmt(sealed.date)}</p></div></a>
+<a class="card stack" href="#opened" style="color:inherit;text-decoration:none"><div class="row" style="min-height:118px;justify-content:center">${E.slice(3).map(e=>pol(e,"m")).join("")}</div><div><h2>Start of senior year</h2><p>Opened December 1, 2026</p></div></a></div></div>`,
+make:()=>`<div class="stack" style="max-width:680px;margin:auto"><h1>Make a capsule</h1><ol class="steps">${["Letter","Entries","Date","Review"].map((s,i)=>`<li class="${i<step?"on":""}">${s}</li>`).join("")}</ol>
+${[,()=>`<div><label for="ct">Capsule title</label><input class="field" id="ct" value="${esc(draft.title)}" placeholder="To me, after graduation"><p class="muted">You will still see the title while it is sealed.</p></div><div><label for="cl">Letter to my future self</label><textarea class="lined" id="cl" placeholder="Dear future me,">${esc(draft.letter)}</textarea></div>`,
+()=>`<p>Pick the pages to keep. We save a copy, so later diary edits won't change it.</p><div>${E.map(e=>`<label class="pick"><input type="checkbox" value="${e.d}" ${draft.picks.has(e.d)?"checked":""}>${pol(e)}<span><b>${e.t}</b>December ${e.d}</span></label>`).join("")}</div>`,
+()=>`<div><label for="cd">Open date</label><input class="field" id="cd" type="date" min="2026-12-24" value="${draft.date}"></div><p>It opens at 12:00 AM, Philippine time. You can't change this date after sealing.</p>`,
+()=>`<div class="card stack"><h2>${esc(draft.title||"Untitled capsule")}</h2><p style="white-space:pre-wrap">${esc(draft.letter||"No letter written yet.")}</p><p><b>${draft.picks.size} pages</b> included</p><p><b>Opens ${fmt(draft.date)}</b></p></div><p>Once sealed, you can't read, edit or reschedule this capsule until it opens. You can only delete it.</p>`][step]()}
+<div class="row between"><button class="btn" id="bk">${step==1?"Cancel":"Back"}</button><button class="btn main" id="nx">${step==4?"Seal capsule":"Next"}</button></div></div>`,
+sealing:()=>`<div class="stack" style="text-align:center">${env()}<h1>Sealed</h1><p>See you on ${fmt(sealed.date)}.</p><div><a class="btn main" href="#sealed">View capsule</a></div></div>`,
+sealed:()=>`<div class="stack" style="text-align:center;justify-items:center">${env("still").replace('class="env','style="margin-top:20px" class="env')}<h1>${esc(sealed.title)}</h1>${count(sealed.date)}<p>Opens ${fmt(sealed.date)}, 12:00 AM</p><button class="btn danger" data-del>Delete capsule</button></div>`,
+opened:()=>`<div class="stack"><div><h1>Start of senior year</h1><p class="muted">Opened December 1, 2026</p></div><div class="card"><h2>Dear future me,</h2><p style="margin-top:12px;max-width:62ch">Kinakabahan ako ngayon sa Grade 12. Sana nakahanap ka ng mga kaibigang maaasahan. Kung napagod ka, okay lang magpahinga. Proud ako sa iyo, kahit ano pa ang nangyari.</p></div><div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))">${E.slice(3).map(full).join("")}</div><div><button class="btn danger" data-del>Delete capsule</button></div></div>`,
+grad:()=>`<div class="stack" style="text-align:center;padding-top:110px"><h1>Graduation</h1><p>This page is being made by another member of the team.</p></div>`};
+const NAV=[["home","Home","--t1"],["diary","Diary","--t2"],["calendar","Calendar","--t3"],["capsule","Capsule","--t4"],["grad","Graduation","--t5"]];
+function toast(t){$("#toast").textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>$("#toast").textContent="",2600)}
+function tick(){$$("[data-count]").forEach(c=>{const s=Math.max(0,(new Date(c.dataset.count+"T00:00:00+08:00")-Date.now())/1000|0);c.innerHTML=[[s/86400|0,"days"],[(s/3600|0)%24,"hours"],[(s/60|0)%60,"mins"],[s%60,"secs"]].map(([n,l])=>`<div><b>${n}</b>${l}</div>`).join("")})}
+const clock=s=>`${s/60|0}:${String(s%60).padStart(2,"0")}`;
+function draw(){timers.forEach(clearInterval);timers=[];const r=V[location.hash.slice(1)]?location.hash.slice(1):"home",login=r=="login";
+const cur=["make","sealing","sealed","opened"].includes(r)?"capsule":r;
+$("nav").innerHTML=login?"":NAV.map(([h,l,c])=>`<a href="#${h}" style="--c:var(${c})" ${h==cur?'aria-current="page"':""}>${l}${h=="grad"?"<small>Soon</small>":""}</a>`).join("");
+$("#app").innerHTML=`<div class="top"><span class="brand">Tomoni</span>${login?"":'<a href="#login" style="color:inherit">Log out</a>'}</div>`+V[r]();tick();
+if(r=="diary"){const b=$("#body"),f=()=>$("#chars").textContent=`${b.value.length.toLocaleString()} of 5,000 characters`;b.oninput=f;f();
+$$(".rec[data-max]").forEach(x=>{const m=+x.dataset.max,g=$(".go",x),l=g.textContent;let s=0,t;const u=()=>{$(".tm",x).textContent=`${clock(s)} of ${clock(m)}`;$("i",x).style.width=s/m*100+"%"},stop=()=>{clearInterval(t);t=0;g.textContent="Record again"};u();
+g.onclick=()=>{if(t)return stop();s=0;u();g.textContent="Stop";timers.push(t=setInterval(()=>{s++;u();if(s>=m)stop()},1000))}});
+let n=1;$("#addp").onclick=()=>{n++;$("#pics").insertAdjacentHTML("beforeend",pol({p:n,d:23},"m"));$("#pc").textContent=n+" of 3";$("#addp").disabled=n==3}}
+if(r=="capsule")$("#new").onclick=()=>{step=1;location.hash="make"};
+if(r=="make"){const keep=()=>{if(step==1){draft.title=$("#ct").value;draft.letter=$("#cl").value}if(step==2)draft.picks=new Set($$(".pick input:checked").map(i=>+i.value));if(step==3)draft.date=$("#cd").value};
+$("#bk").onclick=()=>{keep();if(step==1)return location.hash="capsule";step--;draw()};
+$("#nx").onclick=()=>{keep();if(step==3&&(!draft.date||draft.date<"2026-12-24"))return toast("Pick a date from tomorrow onward.");if(step==4){sealed={title:draft.title||"Untitled capsule",date:draft.date};return location.hash="sealing"}step++;draw()}}}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.toast)toast(b.dataset.toast);if(b.dataset.day){day=+b.dataset.day;location.hash="calendar"}
+if(b.dataset.cal){day=+b.dataset.cal;draw();$(`[data-cal="${day}"]`).focus()}if(b.closest(".moods"))$$(".moods button").forEach(x=>x.setAttribute("aria-pressed",x==b));if("del" in b.dataset)$("#del").showModal()});
+$("#del").onclose=e=>{if(e.target.returnValue=="yes"){toast("Capsule deleted (preview only).");location.hash="capsule"}e.target.returnValue=""};
+addEventListener("hashchange",()=>{draw();scrollTo(0,0)});setInterval(tick,1000);draw();
+</script>
+</body>
+</html>
