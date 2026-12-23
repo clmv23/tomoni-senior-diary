@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { DIARY_BUCKET, formatSeconds, type Recording, type RecordingKind } from "@/lib/diary";
+import { formatSeconds, type Recording, type RecordingKind } from "@/lib/diary";
 import { createClient } from "@/lib/supabase/client";
 
 const LINK_SECONDS = 300;
@@ -18,7 +18,7 @@ export function SavedRecording({ kind, recording }: { kind: RecordingKind; recor
     setFailed(false);
     try {
       const { data, error } = await createClient()
-        .storage.from(DIARY_BUCKET)
+        .storage.from(recording.bucket)
         .createSignedUrl(recording.path, LINK_SECONDS);
       if (error) throw error;
       setUrl(data.signedUrl);

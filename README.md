@@ -3,13 +3,13 @@
 A private diary and time capsule website for Grade 12 students.
 Built with Next.js, TypeScript, Tailwind CSS, shadcn/ui and Supabase.
 
-**Status:** Phase 3 of 5 (diary with pictures, voice and video, calendar and dashboard).
+**Status:** Phase 4 of 5 (diary with pictures, voice and video, calendar, dashboard and time capsules).
 
 ## Setup
 
 1. Install Node.js 20.9 or newer, then run `npm install`.
 2. Create a project at [supabase.com](https://supabase.com).
-3. In Supabase, open **SQL Editor**, paste all of `supabase/migrations/0001_init.sql`, and run it once.
+3. In Supabase, open **SQL Editor**, paste all of `supabase/migrations/0001_init.sql`, and run it once. Then do the same with `0002_delete_capsule.sql`.
 4. In **Authentication > Sign In / Providers**, turn on **Allow anonymous sign-ins**.
 5. Copy `.env.example` to `.env.local` and fill in your Project URL and publishable (anon) key.
 6. Run `npm run dev` and open http://localhost:3000.

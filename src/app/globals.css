@@ -108,3 +108,101 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* The envelope that closes after sealing. Without motion, it is simply shown closed. */
+@layer components {
+  .sealing {
+    position: relative;
+    width: 300px;
+    height: 190px;
+    margin: 130px auto 0;
+  }
+  .sealing > * {
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+  }
+  .sealing-back {
+    background: #c99e66;
+  }
+  .sealing-letter {
+    inset: 10px 18px 15px;
+    z-index: 1;
+    background: repeating-linear-gradient(var(--card) 0 19px, #cfdbe3 19px 20px);
+  }
+  .sealing-front {
+    z-index: 2;
+    background: #e2bd88;
+    clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+  }
+  .sealing-flap {
+    bottom: 70px;
+    z-index: 3;
+    background: #d5ac74;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top;
+  }
+  .sealing-wax {
+    inset: 82px 121px 50px;
+    z-index: 4;
+    border-radius: 50%;
+    background: #b8392f;
+    box-shadow: 0 2px 4px #0005, inset 0 0 0 5px #9e2e26;
+    color: #fff;
+    text-align: center;
+    font: 700 2rem / 58px var(--font-hand);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sealing-letter {
+      animation: sealing-drop 1s ease-in both;
+    }
+    .sealing-flap {
+      animation: sealing-fold 0.7s 1s ease-in-out both;
+    }
+    .sealing-wax {
+      animation: sealing-stamp 0.35s 1.75s ease-out both;
+    }
+  }
+}
+
+@keyframes sealing-drop {
+  from {
+    transform: translateY(-125px);
+  }
+}
+
+/* The open flap is behind the letter, then folds over it. */
+@keyframes sealing-fold {
+  from {
+    transform: rotateX(180deg);
+    z-index: 0;
+  }
+  50% {
+    z-index: 0;
+  }
+  51%,
+  to {
+    z-index: 3;
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes sealing-stamp {
+  from {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+/* Pages on the Home string swing a little when touched. */
+@utility hanging {
+  transform: rotate(var(--tilt, 0deg));
+  transform-origin: top center;
+  transition: transform 0.35s ease-out;
+  &:hover,
+  &:focus-visible {
+    transform: rotate(calc(var(--tilt, 0deg) * -1));
+  }
+}

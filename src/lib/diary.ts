@@ -4,6 +4,8 @@ export const LIMITS = {
   body: 5000,
   photos: 3,
   seconds: { voice: 180, video: 60 },
+  letter: 20_000,
+  capsulePages: 100,
 };
 
 export const MOODS = ["happy", "proud", "calm", "hopeful", "nervous", "tired", "sad"] as const;
@@ -19,10 +21,23 @@ Medyo mahirap yung:
 
 Note to self: `;
 
+const TEMPLATE_LINES = VLOG_TEMPLATE.split("\n").map((line) => line.trim()).filter(Boolean);
+
+/** The first thing the student wrote, without the template's own words. */
+export function excerpt(body: string) {
+  for (const line of body.split("\n")) {
+    const text = line.trim();
+    const label = TEMPLATE_LINES.find((start) => text.startsWith(start)) ?? "";
+    const own = text.slice(label.length).trim();
+    if (own && !/^Hi, day .* ng senior year!$/.test(own)) return own;
+  }
+  return "";
+}
+
 export type Photo = { position: number; url: string | null };
 
 export type RecordingKind = keyof typeof LIMITS.seconds;
-export type Recording = { path: string; seconds: number };
+export type Recording = { bucket: string; path: string; seconds: number };
 
 export type Entry = {
   id: string;
@@ -36,6 +51,7 @@ export type Entry = {
 };
 
 export const DIARY_BUCKET = "diary-media";
+export const CAPSULE_BUCKET = "capsule-media";
 
 /** Must match entry_media.path in the database. */
 export const mediaPath = (

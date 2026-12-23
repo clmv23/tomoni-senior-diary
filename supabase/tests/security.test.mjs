@@ -57,7 +57,8 @@ before(async () => {
     alter default privileges in schema public grant all on tables to anon, authenticated;
     alter default privileges in schema public grant all on functions to anon, authenticated;
   `);
-  await db.exec(await readFile(new URL("../migrations/0001_init.sql", import.meta.url), "utf8"));
+  for (const file of ["0001_init.sql", "0002_delete_capsule.sql"])
+    await db.exec(await readFile(new URL(`../migrations/${file}`, import.meta.url), "utf8"));
 });
 after(() => db.close());
 
@@ -217,4 +218,16 @@ test("only the owner can delete a capsule, and its locked files stay unreadable"
   await assert.rejects(sealNow({ date: await soon(1) }), /media_copy_missing/);
   await as(ANA, "delete from storage.objects where bucket_id = 'capsule-media'", [], "storage.object.delete_many");
   assert.equal((await admin(files)).length, 0);
+});
+
+test("delete_capsule removes only your own capsule and returns its files", async () => {
+  const remove = (user) => as(user, "select public.delete_capsule($1) as paths", [CAP]);
+  await sealNow();
+  await assert.rejects(remove(null), /permission denied/);
+  assert.deepEqual(await remove(BEN), [{ paths: [] }]);
+  assert.equal(await count(ANA, "public.capsules"), 1);
+  assert.deepEqual(await remove(ANA), [{ paths: [COPY] }]);
+  for (const t of ["capsules", "capsule_letters", "capsule_entries", "capsule_media"])
+    assert.equal((await admin(`select * from public.${t}`)).length, 0, t);
+  assert.deepEqual(await remove(ANA), [{ paths: [] }]);
 });

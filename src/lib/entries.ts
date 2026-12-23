@@ -1,28 +1,49 @@
 import "server-only";
 import { addMonths } from "@/lib/dates";
-import { DIARY_BUCKET, type Entry, type Mood, type RecordingKind } from "@/lib/diary";
+import { DIARY_BUCKET, excerpt, type Entry, type Mood, type RecordingKind } from "@/lib/diary";
 import { createClient } from "@/lib/supabase/server";
 
 // Row Level Security limits every query here to the logged-in user's own pages.
 
 const PHOTO_LINK_SECONDS = 300;
 
-type MediaRow = { kind: string; position: number; path: string; duration_seconds: number | null };
-type EntryRow = Omit<Entry, "photos" | "voice" | "video"> & { entry_media: MediaRow[] };
+export type MediaRow = { kind: string; position: number; path: string; duration_seconds: number | null };
+export type EntryRow = Omit<Entry, "photos" | "voice" | "video"> & { entry_media: MediaRow[] };
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 /** If signing fails, the page still opens and the photos show a short message. */
-async function photoLinks(supabase: Supabase, paths: string[]) {
+async function photoLinks(supabase: Supabase, bucket: string, paths: string[]) {
   if (paths.length === 0) return new Map<string, string>();
   const { data } = await supabase.storage
-    .from(DIARY_BUCKET)
+    .from(bucket)
     .createSignedUrls(paths, PHOTO_LINK_SECONDS);
   return new Map(data?.flatMap(({ path, signedUrl }) => (path && signedUrl ? [[path, signedUrl]] : [])));
 }
 
 const photosOf = (media: MediaRow[]) =>
   media.filter((item) => item.kind === "photo").sort((a, b) => a.position - b.position);
+
+/** Turns database rows into pages. Also used for the copies inside an opened capsule. */
+export async function toEntries(supabase: Supabase, bucket: string, rows: EntryRow[]): Promise<Entry[]> {
+  const links = await photoLinks(
+    supabase,
+    bucket,
+    rows.flatMap((row) => photosOf(row.entry_media).map((photo) => photo.path)),
+  );
+  return rows.map(({ entry_media, ...fields }) => {
+    const recording = (kind: RecordingKind) => {
+      const media = entry_media.find((item) => item.kind === kind);
+      return media ? { bucket, path: media.path, seconds: media.duration_seconds ?? 0 } : null;
+    };
+    return {
+      ...fields,
+      voice: recording("voice"),
+      video: recording("video"),
+      photos: photosOf(entry_media).map(({ position, path }) => ({ position, url: links.get(path) ?? null })),
+    };
+  });
+}
 
 export async function getEntry(date: string): Promise<Entry | null> {
   const supabase = await createClient();
@@ -34,20 +55,8 @@ export async function getEntry(date: string): Promise<Entry | null> {
   if (error) throw new Error(`Could not load the diary page: ${error.message}`);
   if (!data) return null;
 
-  const { entry_media, ...fields } = data;
-  const recording = (kind: RecordingKind) => {
-    const media = entry_media.find((item) => item.kind === kind);
-    return media ? { path: media.path, seconds: media.duration_seconds ?? 0 } : null;
-  };
-  const photos = photosOf(entry_media);
-  const links = await photoLinks(supabase, photos.map((photo) => photo.path));
-
-  return {
-    ...fields,
-    voice: recording("voice"),
-    video: recording("video"),
-    photos: photos.map(({ position, path }) => ({ position, url: links.get(path) ?? null })),
-  };
+  const [entry] = await toEntries(supabase, DIARY_BUCKET, [data]);
+  return entry;
 }
 
 /** Dates in this month (YYYY-MM) that have a page. */
@@ -68,7 +77,7 @@ export type RecentEntry = {
   title: string;
   mood: Mood;
   entry_date: string;
-  hasPhoto: boolean;
+  excerpt: string;
   photoUrl: string | null;
 };
 
@@ -76,20 +85,34 @@ export async function getRecentEntries(limit: number): Promise<RecentEntry[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("diary_entries")
-    .select("id, title, mood, entry_date, entry_media (kind, position, path, duration_seconds)")
+    .select("id, title, body, mood, entry_date, entry_media (kind, position, path, duration_seconds)")
     .order("entry_date", { ascending: false })
     .limit(limit)
-    .overrideTypes<Omit<EntryRow, "body">[], { merge: false }>();
+    .overrideTypes<EntryRow[], { merge: false }>();
   if (error) throw new Error(`Could not load recent pages: ${error.message}`);
 
-  const entries = data.map(({ entry_media, ...entry }) => ({
+  const entries = data.map(({ entry_media, body, ...entry }) => ({
     ...entry,
+    excerpt: excerpt(body),
     path: photosOf(entry_media)[0]?.path,
   }));
-  const links = await photoLinks(supabase, entries.flatMap(({ path }) => (path ? [path] : [])));
+  const links = await photoLinks(supabase, DIARY_BUCKET, entries.flatMap(({ path }) => (path ? [path] : [])));
   return entries.map(({ path, ...entry }) => ({
     ...entry,
-    hasPhoto: Boolean(path),
     photoUrl: (path && links.get(path)) || null,
   }));
+}
+
+export type PageChoice = { id: string; title: string; entry_date: string; photoPath: string | null };
+
+/** Every page, newest first, for choosing what goes in a capsule. */
+export async function getPageChoices(): Promise<PageChoice[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("diary_entries")
+    .select("id, title, entry_date, entry_media (kind, position, path, duration_seconds)")
+    .order("entry_date", { ascending: false })
+    .overrideTypes<Omit<EntryRow, "body" | "mood">[], { merge: false }>();
+  if (error) throw new Error(`Could not load your pages: ${error.message}`);
+  return data.map(({ entry_media, ...page }) => ({ ...page, photoPath: photosOf(entry_media)[0]?.path ?? null }));
 }

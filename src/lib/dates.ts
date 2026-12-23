@@ -28,6 +28,11 @@ export function formatDate(value: string, options: Intl.DateTimeFormatOptions = 
   );
 }
 
+/** The Philippine date of a moment, such as when a capsule opens: "June 15, 2027". */
+export function formatMoment(moment: string) {
+  return new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "Asia/Manila" }).format(new Date(moment));
+}
+
 /** Months are written as YYYY-MM. */
 export function isMonth(value: string) {
   return isDate(`${value}-01`);
