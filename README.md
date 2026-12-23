@@ -3,7 +3,7 @@
 A private diary and time capsule website for Grade 12 students.
 Built with Next.js, TypeScript, Tailwind CSS, shadcn/ui and Supabase.
 
-**Status:** Phase 1 of 5 (setup, database and login).
+**Status:** Phase 2A (setup, login, and daily diary pages with pictures).
 
 ## Setup
 
@@ -31,4 +31,5 @@ Never commit `.env.local`, and never use the service role key in this app.
 - `src/app/(app)`: private pages
 - `src/app/(app)/graduation`: reserved for the graduation page
 - `supabase/migrations`: database SQL
+- `docs`: database schema and workflow diagrams
 - `design-preview`: the clickable design mockup, sample data only

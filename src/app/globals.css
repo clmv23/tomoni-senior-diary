@@ -90,6 +90,14 @@
   }
 }
 
+/* Text sits on the ruled lines: line height and line spacing must both be 32px. */
+@utility lined-paper {
+  border-left: 2px solid #dc9a93;
+  padding: 0 14px;
+  line-height: 32px;
+  background: repeating-linear-gradient(transparent 0 31px, #cfdbe3 31px 32px) local;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
